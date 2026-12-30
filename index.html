@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website title</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eaeaea;color:#000;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;min-height:58px}
+.g{display:flex;align-items:center;border:1px solid #e4e4e4;border-radius:30px;padding:2px 6px;box-shadow:0 2px 8px #0000000a}
+header button,header select{border:0;background:none;font:600 15px inherit;font-family:inherit;min-width:34px;height:34px;border-radius:17px;cursor:pointer;color:#000}
+header button:hover{background:#eee}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#title{font-weight:700;font-size:17px;margin-right:auto;padding:0 6px;outline-offset:4px}
+.edit{display:none}
+.editing .g.edit{display:flex}
+#side{position:fixed;left:0;top:58px;bottom:0;width:220px;background:#f7f7f7;padding:14px;overflow:auto;z-index:4}
+#side a{display:block;padding:6px;color:#000;text-decoration:none}
+#doc{width:min(816px,calc(100% - 20px));margin:14px auto;zoom:var(--z,1)}
+.page{background:#fff;min-height:1056px;padding:clamp(24px,9%,76px);box-shadow:0 1px 6px #0003;margin-bottom:16px;line-height:1.45;outline:0;overflow-wrap:anywhere}
+.page h1{font-size:34px;margin:0 0 12px}.page h2{font-size:22px;margin:24px 0 8px}
+.page img{max-width:100%}
+.page table{width:100%;border-collapse:collapse}.page td{border:1px solid #bbb;padding:6px 8px}
+.box{border:1px solid #888;padding:12px;margin:10px 0;resize:both;overflow:auto;max-width:100%}
+.shape{display:inline-block;width:120px;height:120px;background:#3a92e8;resize:both;overflow:hidden;max-width:100%}
+.circle{border-radius:50%}
+.bars{margin:12px 0}.bars div{display:flex;gap:8px;align-items:center;margin:4px 0}.bars span{width:90px}.bars i{height:18px;background:#3a92e8}
+dialog{border:0;border-radius:14px;box-shadow:0 8px 40px #0004;width:min(360px,90vw)}
+dialog input{width:100%;margin:4px 0 10px;padding:7px;font:inherit}
+[hidden]{display:none!important}
+@media screen and (prefers-color-scheme:dark){
+:root{color-scheme:dark}
+body{background:#161616;color:#eee}
+header{background:#262626}
+.g{border-color:#444}
+header button,header select,#side a{color:#eee}
+header button:hover{background:#3a3a3a}
+header select option{background:#262626}
+#side{background:#202020}
+.page{background:#1e1e1e;box-shadow:0 1px 6px #0009}
+.page a{color:#6cb6ff}
+.page td,.box{border-color:#666}
+dialog{background:#2a2a2a;color:#eee}
+}
+@media print{header,#side{display:none}body{background:#fff}.page{box-shadow:none;margin:0;break-after:page}}
+</style>
+</head>
+<body>
+<header>
+ <div class="g"><button data-a="side" title="Contents"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
+ <div id="title">Website title</div>
+ <div class="g edit">
+  <button data-a="page" title="Add page">＋</button>
+  <select id="style" title="Paragraph style"><option value="">Style</option><option value="h1">Title</option><option value="h2">Heading</option><option value="p">Body</option></select>
+  <button data-c="bold" title="Bold"><b>B</b></button><button data-c="italic" title="Italic"><i>I</i></button><button data-c="underline" title="Underline"><u>U</u></button>
+  <button data-c="insertUnorderedList" title="List">•≡</button>
+  <button data-c="justifyLeft" title="Align left">⇤</button><button data-c="justifyCenter" title="Center">↔</button>
+ </div>
+ <div class="g edit">
+  <button data-a="image" title="Image"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg></button>
+  <button data-a="table" title="Table"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M3 14.5h18M12 5v14"/></svg></button>
+  <button data-a="chart" title="Chart"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6M12 12l8-4"/></svg></button>
+  <button data-a="box" title="Text box">A</button>
+  <button data-a="square" title="Square">■</button><button data-a="circle" title="Circle">●</button>
+  <button data-a="link" title="Link"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M8 12l-2 2a3 3 0 004 4l2-2M16 12l2-2a3 3 0 00-4-4l-2 2"/></svg></button>
+ </div>
+ <div class="g"><select id="zoom" title="Zoom"><option value=".75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div>
+ <div class="g edit"><button data-a="publish">Publish</button><button data-a="download">Download</button></div>
+</header>
+<nav id="side" hidden></nav>
+<main id="doc"><div class="page"><h1>Hello, I’m your name</h1><p>Write a few lines about yourself here.</p><h2>Projects</h2><p>Add your work, links and pictures.</p></div></main>
+<input type="file" id="file" accept="image/*" hidden>
+<dialog id="dlg"><form method="dialog"></form></dialog>
+<script>
+const $=s=>document.querySelector(s), doc=$('#doc'), title=$('#title');
+const snapshot='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const editing=new URLSearchParams(location.search).has('edit');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const KEY='draft:'+location.pathname;
+let range=null, token='';
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+
+function ask(fields){return new Promise(done=>{
+ const d=$('#dlg'),f=d.firstElementChild;
+ f.innerHTML=fields.map(([n,l,v='',t='text'])=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}"></label>`).join('')+'<button value="ok">OK</button> <button value="no">Cancel</button>';
+ d.returnValue='';d.onclose=()=>done(d.returnValue==='ok'?Object.fromEntries(new FormData(f)):null);d.showModal();
+})}
+function restore(){
+ const s=getSelection();
+ if(!range||!doc.contains(range.commonAncestorContainer)){const p=doc.lastElementChild;p.focus();range=document.createRange();range.selectNodeContents(p);range.collapse(false)}
+ s.removeAllRanges();s.addRange(range);
+}
+function cmd(c,v){restore();document.execCommand(c,false,v);save()}
+const insert=h=>cmd('insertHTML',h+'<p><br></p>');
+let timer;
+function save(){clearTimeout(timer);timer=setTimeout(()=>{if(!store.set(KEY,JSON.stringify({t:title.textContent,h:doc.innerHTML})))console.warn('Draft too large to save locally. Publish soon.')},400)}
+
+function build(source){
+ const d=new DOMParser().parseFromString(source,'text/html');
+ d.querySelector('#doc').innerHTML=doc.innerHTML;
+ d.querySelectorAll('.page').forEach(p=>p.removeAttribute('contenteditable'));
+ d.querySelector('#title').textContent=d.title=title.textContent;
+ d.querySelector('#title').removeAttribute('contenteditable');
+ d.body.classList.remove('editing');
+ d.querySelector('#side').hidden=true;d.querySelector('#side').innerHTML='';
+ d.querySelector('#dlg').removeAttribute('open');d.querySelector('#dlg form').innerHTML='';
+ return '<!DOCTYPE html>\n'+d.documentElement.outerHTML;
+}
+const actions={
+ side(){const n=$('#side');n.hidden=!n.hidden;n.innerHTML='';doc.querySelectorAll('h1,h2').forEach(h=>{const a=document.createElement('a');a.href='#';a.textContent=h.textContent;a.onclick=e=>{e.preventDefault();h.scrollIntoView({block:'center'})};n.append(a)})},
+ page(){const p=document.createElement('div');p.className='page';p.contentEditable=true;p.innerHTML='<p><br></p>';doc.append(p);range=null;p.focus();save()},
+ image(){$('#file').click()},
+ async table(){const r=await ask([['r','Rows','3','number'],['c','Columns','3','number']]);if(r)insert('<table>'+('<tr>'+'<td><br></td>'.repeat(Math.min(+r.c||1,10))+'</tr>').repeat(Math.min(+r.r||1,50))+'</table>')},
+ async chart(){const r=await ask([['d','Data as name:number, separated by commas','Swift:8, Python:5, Design:6']]);if(!r)return;
+  const a=r.d.split(',').map(x=>x.split(':')).filter(x=>+x[1]>0),m=Math.max(...a.map(x=>+x[1]));
+  if(a.length)insert('<div class="bars" contenteditable="false">'+a.map(([n,v])=>`<div><span>${esc(n.trim())}</span><i style="width:${60*v/m}%"></i>${+v}</div>`).join('')+'</div>')},
+ box(){insert('<div class="box">Type here</div>')},
+ square(){insert('<span class="shape" contenteditable="false"></span>')},
+ circle(){insert('<span class="shape circle" contenteditable="false"></span>')},
+ async link(){const r=await ask([['u','Web address','https://']]);if(!r||!/^(https?:|mailto:)/i.test(r.u))return;restore();
+  getSelection().isCollapsed?cmd('insertHTML',`<a href="${esc(r.u)}">${esc(r.u)}</a>`):cmd('createLink',r.u)},
+ download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build(snapshot)],{type:'text/html'}));a.download='index.html';a.click()},
+ async publish(){
+  const h=location.hostname,user=h.endsWith('.github.io')?h.split('.')[0]:'';
+  const first=location.pathname.split('/')[1];
+  const r=await ask([['o','GitHub username',user],['n','Repository',user?(first&&!first.includes('.')?first:user+'.github.io'):''],['k','Access token',token,'password']]);
+  if(!r)return;token=r.k;
+  const url=`https://api.github.com/repos/${r.o}/${r.n}/contents/index.html`,headers={Authorization:'Bearer '+r.k,Accept:'application/vnd.github+json'};
+  try{
+   const get=await fetch(url,{headers,cache:'no-store'});
+   if(!get.ok)throw Error('Could not read the repository ('+get.status+'). Check the names and token.');
+   const {sha}=await get.json();
+   const bytes=new TextEncoder().encode(build(snapshot));let bin='';
+   for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+   const put=await fetch(url,{method:'PUT',headers,body:JSON.stringify({message:'Update site',content:btoa(bin),sha})});
+   if(!put.ok)throw Error('Publish failed ('+put.status+'). The token needs Contents: read and write.');
+   store.del(KEY);alert('Published. GitHub takes a minute or two to update. Wait before reloading to edit again.');
+  }catch(e){alert(e.message)}
+ }
+};
+$('header').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('header').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.c?cmd(b.dataset.c):actions[b.dataset.a]()});
+$('#style').onchange=e=>{if(e.target.value)cmd('formatBlock',e.target.value);e.target.value=''};
+$('#zoom').onchange=e=>doc.style.setProperty('--z',e.target.value);
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{
+ const s=Math.min(1,1200/img.width),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ insert(`<img src="${c.toDataURL('image/webp',.82)}" alt="">`);URL.revokeObjectURL(img.src)};
+ img.src=URL.createObjectURL(f);e.target.value=''};
+if(editing){
+ document.body.classList.add('editing');
+ const d=store.get(KEY);if(d){const x=JSON.parse(d);title.textContent=x.t;doc.innerHTML=x.h}
+ title.contentEditable=true;
+ doc.querySelectorAll('.page').forEach(p=>p.contentEditable=true);
+ doc.addEventListener('input',save);doc.addEventListener('pointerup',save);title.addEventListener('input',save);
+ document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&doc.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()});
+}
+</script>
+</body>
+</html>
