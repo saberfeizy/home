@@ -124,12 +124,15 @@ const actions={
  box(){insert('<div class="box">Type here</div>')},
  square(){insert('<span class="shape" contenteditable="false"></span>')},
  circle(){insert('<span class="shape circle" contenteditable="false"></span>')},
- async link(){const r=await ask([['u','Web address or email']]);if(!r||!r.u.trim())return;
+ async link(){
+  const sel=range&&doc.contains(range.commonAncestorContainer)?range.cloneRange():null;
+  if(!sel||sel.collapsed){alert('Highlight a word first, then click the link button.');return}
+  const r=await ask([['u','Web address or email']]);if(!r||!r.u.trim())return;
   let u=r.u.trim();
   if(!/^(https?:|mailto:)/i.test(u))u=(/^[^\/\s]+@[^\/\s]+$/.test(u)?'mailto:':'https://')+u;
-  if(range){const n=range.commonAncestorContainer;(n.nodeType===1?n:n.parentElement).closest('.page')?.focus({preventScroll:true})}
-  restore();
-  getSelection().isCollapsed?cmd('insertHTML',`<a href="${esc(u)}">${esc(r.u.trim())}</a>`):cmd('createLink',u)},
+  const a=document.createElement('a');a.href=u;a.append(sel.extractContents());
+  a.querySelectorAll('a').forEach(x=>x.replaceWith(...x.childNodes));
+  sel.insertNode(a);save()},
  download(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([build(snapshot)],{type:'text/html'}));a.download='index.html';a.click()},
  async publish(){
   const h=location.hostname,user=h.endsWith('.github.io')?h.split('.')[0]:'';
@@ -159,6 +162,7 @@ $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Ima
  insert(`<img src="${c.toDataURL('image/webp',.82)}" alt="">`);URL.revokeObjectURL(img.src)};
  img.src=URL.createObjectURL(f);e.target.value=''};
 if(editing){
+ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();actions.link()}});
  document.body.classList.add('editing');
  const d=store.get(KEY);if(d){const x=JSON.parse(d);title.textContent=x.t;doc.innerHTML=x.h}
  title.contentEditable=true;
