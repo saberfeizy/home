@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Website title</title>
+<title>My personal website</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eaeaea;color:#000;font:16px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,sans-serif}
@@ -43,13 +43,19 @@ header select option{background:#262626}
 .page td,.box{border-color:#666}
 dialog{background:#2a2a2a;color:#eee}
 }
+body:not(.editing) header{position:fixed;top:0;left:0;background:none}
+body:not(.editing) header>:not(:first-child){display:none}
+body:not(.editing) header .g{background:#fff}
+body:not(.editing) #side{top:0;padding-top:66px}
+@media(max-width:920px){body:not(.editing) #doc{margin-top:66px}}
+@media screen and (prefers-color-scheme:dark){body:not(.editing) header .g{background:#262626}}
 @media print{header,#side{display:none}body{background:#fff}.page{box-shadow:none;margin:0;break-after:page}}
 </style>
 </head>
 <body>
 <header>
  <div class="g"><button data-a="side" title="Contents"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
- <div id="title">Website title</div>
+ <div id="title">My personal website</div>
  <div class="g edit">
   <button data-a="page" title="Add page">＋</button>
   <select id="style" title="Paragraph style"><option value="">Style</option><option value="h1">Title</option><option value="h2">Heading</option><option value="p">Body</option></select>
